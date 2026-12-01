@@ -53,6 +53,10 @@ impl Program {
         self.total_reward=v;
     }
 
+    pub fn get_instr_len(&self) -> i32{
+        self.instructions.len() as i32
+    }
+
     pub fn encode(&mut self) -> &mut Self {
 
         for (i, instruction) in self.instructions.iter().enumerate() {
@@ -63,7 +67,7 @@ impl Program {
     }
 
     pub fn decode(&mut self) -> &mut Self {
-
+        self.instructions.clear();
         for i in 0..NB_INSTRUCTIONS {
             let instruction_encoded = (self.program_64b >> (64 - ((i+1)*INSTRUCTION_SIZE))) & ((1 << INSTRUCTION_SIZE) - 1);
             self.instructions.push(Instruction::decode(instruction_encoded));

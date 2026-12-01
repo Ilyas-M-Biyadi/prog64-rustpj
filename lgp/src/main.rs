@@ -1,5 +1,6 @@
 //use std::vec;
 use std::cmp::Reverse;
+use std::time::Instant;
 
 use env::{/*State, */cartpole::CartPole, Environment, pcgrng::PCGRng, lgp_instruction::REGISTERS_NUMBER, lgp_program::Program, mutation};
 
@@ -30,8 +31,10 @@ fn main() {
     }
 
     for epochs in 0..EPOCHS {
+        let start = Instant::now();
 
         //let mut state: State = State {x: 0.0, x_dot: 0.0, theta: 0.0, theta_dot: 0.0};
+        let mut nb_att = 0; 
         for iter in 0..NB_PROGRAMS {
             programs[iter].decode();
             let mut env = CartPole::default();
@@ -52,8 +55,13 @@ fn main() {
                 total_reward += reward as i32;
 
                 if done {
+                    let mut reg : [[f32; REGISTERS_NUMBER as usize]; NB_PROGRAMS as usize] = [[0.0; REGISTERS_NUMBER as usize]; NB_PROGRAMS as usize];
                     programs[iter].set_reward(total_reward);
                     env.reset(&mut rng);
+                    if total_reward ==10000000 {
+                        nb_att += 1;
+                    }
+
                     break;
                 }
                     
@@ -61,8 +69,10 @@ fn main() {
             //println!("Programme {}: Total reward: {} Program: {}", iter, programs[iter].get_reward(),programs[iter].get_64b());
 
         }
-
+        let duration = start.elapsed();
         println!("Epoch {}", epochs);
+        println!("Nombre de programmes ayant atteint le maximum de récompense : {}", nb_att);
+        println!("Temps d'exécution : {:?}", duration);
         programs.sort_by_key(|p| Reverse(p.get_reward()));
         println!("Best reward: {}", programs[0].get_reward());
         for _i in 10..NB_PROGRAMS {
@@ -75,6 +85,7 @@ fn main() {
 
         for _i in 0..NB_PROGRAMS {
             programs[_i].set_reward(0);
+            //println!("Programme {}: {}", _i, programs[_i].get_instr_len());
         }
         
     }
