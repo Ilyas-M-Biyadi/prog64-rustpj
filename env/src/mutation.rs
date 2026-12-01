@@ -1,5 +1,3 @@
-use rand::Rng;
-
 use crate::{pcgrng::PCGRng, lgp_instruction::NB_MUTATED_BITS};
 
 

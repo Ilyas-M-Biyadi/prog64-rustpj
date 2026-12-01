@@ -1,6 +1,6 @@
 use rand::Rng;
 
-use crate::{lgp_instruction::{INSTRUCTION_SIZE, Instruction, NB_INSTRUCTIONS, REGISTERS_NUMBER, NB_MUTATED_BITS}, pcgrng::PCGRng, mutation};
+use crate::{lgp_instruction::{INSTRUCTION_SIZE, Instruction, NB_INSTRUCTIONS, REGISTERS_NUMBER}, pcgrng::PCGRng, mutation};
 
 
 #[derive(Clone)]
