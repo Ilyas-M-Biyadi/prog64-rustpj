@@ -1,5 +1,6 @@
 use std::cmp::Reverse;
 use std::time::Instant;
+use rand::Rng;
 
 use env::{/*State, */cartpole::CartPole, Environment, pcgrng::PCGRng, lgp_instruction::REGISTERS_NUMBER, lgp_program::Program};
 
@@ -7,10 +8,10 @@ pub const EPOCHS: i32 = 50;
 
 fn main() {
     const NB_PROGRAMS: usize = 100;
-    let seed = 0;
-    let progseed = 0;
-    let mut rng = PCGRng::seed(seed);
-    let mut rng_programs = PCGRng::seed(progseed);
+    let mut rng = PCGRng::seed(0);
+    let mut rng_programs = PCGRng::seed(1);
+    let mut rng_steps = PCGRng::seed(2);
+    let mut rnd_rng = PCGRng::seed(3);
     //let mut reg : [[f32; REGISTERS_NUMBER as usize]; NB_PROGRAMS as usize] = [[0.0; REGISTERS_NUMBER as usize]; NB_PROGRAMS as usize];  //registers R0: result, R1, R2, R3  // R4, R5 input registers I0, I1, I2, I3
     let mut reg : [f32; REGISTERS_NUMBER as usize] = [0.0; REGISTERS_NUMBER as usize];  //registers R0: result, R1, R2, R3  // R4, R5 input registers I0, I1, I2, I3
     
@@ -30,13 +31,16 @@ fn main() {
     
     for epochs in 0..EPOCHS {
         let start = Instant::now();
-        let mut nb_att = 0; 
+        let mut nb_att = 0;
+
+        let epoch_seed = rng.next_u64() as u64;
         for iter in 0..NB_PROGRAMS {
             programs[iter].decode();
             let mut env = CartPole::default();
             let mut total_reward : i32 = 0;
-
-            let state = env.reset(&mut rng);
+            let mut env_rng = PCGRng::seed(epoch_seed);
+            
+            let state = env.reset(&mut env_rng);
             reg[0] = 0.0;
             reg[1] = 0.0;
             reg[2] = state[0];
@@ -50,7 +54,7 @@ fn main() {
                 programs[iter].execute(&mut reg);
                 
                 let action = reg[0];
-                let (state, reward, done) = env.step(action, &mut rng);
+                let (state, reward, done) = env.step(action, &mut rng_steps);
 
                 reg[2] = state[0];
                 reg[3] = state[1];
@@ -78,7 +82,7 @@ fn main() {
         programs.sort_by_key(|p| Reverse(p.get_reward()));
         println!("Best reward: {}", programs[0].get_reward());
         for _i in 10..NB_PROGRAMS {
-            let rand_ind=(rng.next_u32() % 10) as usize;
+            let rand_ind=(rnd_rng.next_u32() % 10) as usize;
             programs[_i]=programs[rand_ind].clone();
             programs[_i].mutate(&mut rng_programs);
         }

@@ -20,7 +20,7 @@ pub const OPERAND_MASK: u64 = (1 << OPERAND_SIZE) - 1;  // 3 bits
 
 pub const NB_INSTRUCTIONS: u64 = 64 / INSTRUCTION_SIZE; // 6 instructions per program
 
-pub const NB_MUTATED_BITS: i8 = 8; //Nomrbe de bits à 1 dans le masque qui sera utilisé pour muter les programmes.
+pub const NB_MUTATED_BITS: i8 = 2; //Nomrbe de bits à 1 dans le masque qui sera utilisé pour muter les programmes.
 
 enum _Opcode {
     Add = 0,
@@ -113,7 +113,7 @@ impl Instruction {
         }
     }
 
-    pub fn display(&self) {
+    pub fn display(&self) -> String {
         let op = match self.opcode {
             0 => "+",
             1 => "-",
@@ -121,7 +121,71 @@ impl Instruction {
             3 => "/",
             _ => "Invalid opcode",
         };
-        println!("R[{}] = R[{}] {} R[{}]\t", self.result, self.operand1, op, self.operand2);
+
+        let s=format!("R[{}] = R[{}] {} R[{}]", self.result, self.operand1, op, self.operand2);
+        println!("{}", s);
+        
+        return s;
     }
+
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn test_instruction_encode_decode() {
+        let instruction = Instruction::new(2, 1, 3, 4);
+        let encoded = instruction.encode();
+        let decoded = Instruction::decode(encoded);
+        assert_eq!(instruction.opcode, decoded.opcode);
+        assert_eq!(instruction.result, decoded.result);
+        assert_eq!(instruction.operand1, decoded.operand1);
+        assert_eq!(instruction.operand2, decoded.operand2);
+
+        assert_eq!(encoded, 0b10_1_011_100);
+
+        println!("Test passed: Instruction encode/decode works correctly.\n");
+    }
+
+    #[test]
+    fn test_instruction_execute() {
+        let mut registers = [0.0; REGISTERS_NUMBER as usize];
+        registers[2] = 5.0;
+        registers[3] = 3.0;
+
+        let instruction = Instruction::new(0, 1, 2, 3); // R1 = R2 + R3
+        instruction.execute(&mut registers);
+        assert_eq!(registers[1], 8.0);
+
+        let instruction = Instruction::new(1, 1, 2, 3); // R1 = R2 - R3
+        instruction.execute(&mut registers);
+        assert_eq!(registers[1], 2.0);
+
+        let instruction = Instruction::new(2, 1, 2, 3); // R1 = R2 * R3
+        instruction.execute(&mut registers);
+        assert_eq!(registers[1], 15.0);
+
+        let instruction = Instruction::new(3, 1, 2, 3); // R1 = R2 / R3
+        instruction.execute(&mut registers);
+        assert_eq!(registers[1], 5.0 / 3.0);
+
+        let instruction = Instruction::new(3, 1, 2, 4); // R1 = R2 / R4 (division by zero)
+        instruction.execute(&mut registers);
+        assert_eq!(registers[1], 0.0);
+
+        println!("Test passed: Instruction execute works correctly.\n");
+    }
+
+    #[test]
+    fn test_instruction_display() {
+        let instruction = Instruction::new(0, 1, 2, 3);
+        instruction.display(); // Should print: R[1] = R[2] + R[3]
+        assert_eq!(instruction.display(), "R[1] = R[2] + R[3]");
+        println!("Test passed: Instruction display works correctly.\n");
+    }
+
+
 
 }
