@@ -29,7 +29,7 @@ enum _Opcode {
     Div = 3,
 }
 
-#[derive(Clone)]
+#[derive(Clone, Debug, PartialEq)]
 pub struct Instruction {
     opcode: u8,    //2bits
     result: u8,    //1bit
