@@ -16,6 +16,7 @@ pub fn train(
     rng_programs: &mut PCGRng,
     mut rng_steps: &mut PCGRng,
     rnd_rng: &mut PCGRng,
+    epochs_nb: i32,
 ) -> Program {
     const NB_PROGRAMS: usize = 100;
     //let mut reg : [[f32; REGISTERS_NUMBER as usize]; NB_PROGRAMS as usize] = [[0.0; REGISTERS_NUMBER as usize]; NB_PROGRAMS as usize];  //registers R0: result, R1, R2, R3  // R4, R5 input registers I0, I1, I2, I3
@@ -33,7 +34,7 @@ pub fn train(
         programs.push(Program::new_u64(rng_programs));
     }
 
-    for epochs in 0..EPOCHS {
+    for epochs in 0..epochs_nb {
         let start = Instant::now();
         let mut nb_att = 0;
 
@@ -100,4 +101,42 @@ pub fn train(
     println!("Le meilleur programme: {}\n", programs[0].get_64b());
 
     programs[0].clone()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn execute_determinism_test() {
+        //Program 1
+        let mut rng = PCGRng::seed(157637265);
+        let mut rng_programs = PCGRng::seed(21653536);
+        let mut rng_steps = PCGRng::seed(273766);
+        let mut rnd_rng = PCGRng::seed(36363637266);
+
+        let program1 = train(
+            &mut rng,
+            &mut rng_programs,
+            &mut rng_steps,
+            &mut rnd_rng,
+            10,
+        );
+
+        //Program 2
+        let mut rng = PCGRng::seed(157637265);
+        let mut rng_programs = PCGRng::seed(21653536);
+        let mut rng_steps = PCGRng::seed(273766);
+        let mut rnd_rng = PCGRng::seed(36363637266);
+
+        let program2 = train(
+            &mut rng,
+            &mut rng_programs,
+            &mut rng_steps,
+            &mut rnd_rng,
+            10,
+        );
+
+        assert_eq!(program1.get_64b(), program2.get_64b());
+    }
 }

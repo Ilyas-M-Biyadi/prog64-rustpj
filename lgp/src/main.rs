@@ -11,7 +11,7 @@
 //use std::time::Instant;
 
 use env::{
-    pcgrng::PCGRng,
+    pcgrng::PCGRng, train::EPOCHS,
     /*Environment, /*State, */ cartpole::CartPole, lgp_instruction::REGISTERS_NUMBER,
     lgp_program::Program, lgp_instruction::Instruction,*/
     train::train,
@@ -27,7 +27,13 @@ fn main() {
     let mut rng_steps = PCGRng::seed(273766);
     let mut rnd_rng = PCGRng::seed(36363637266);
 
-    let program = train(&mut rng, &mut rng_programs, &mut rng_steps, &mut rnd_rng);
+    let program = train(
+        &mut rng,
+        &mut rng_programs,
+        &mut rng_steps,
+        &mut rnd_rng,
+        EPOCHS,
+    );
 
     program.display();
 }
