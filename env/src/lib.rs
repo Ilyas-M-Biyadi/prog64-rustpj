@@ -14,6 +14,7 @@ pub mod lgp_instruction;
 pub mod lgp_program;
 pub mod mutation;
 pub mod pcgrng;
+pub mod train;
 
 /// Récompense représentant la performance d'un [`lgp_program::Program`]
 /// sur un pas de temps ou un épisode.
