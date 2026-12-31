@@ -1,3 +1,17 @@
+//! Evolutionary training module for Linear Genetic Programming (LGP) on CartPole.
+//!
+//! This module implements the main training loop that evolves a population of
+//! [`Program`] instances across multiple generations using elitist selection
+//! and mutation.
+
+//! Entry point for Linear Genetic Programming (LGP) evolution on CartPole.
+//!
+//! At each epoch (out of [`EPOCHS`]):
+//! 1. all programs in the population are evaluated on the same [`CartPole`] episode;
+//! 2. the population is sorted by descending reward;
+//! 3. the top 10 programs are kept and serve as parents,
+//!    cloned and mutated to regenerate the rest of the population.
+
 use rand::Rng;
 use std::cmp::Reverse;
 use std::time::Instant;
@@ -7,10 +21,30 @@ use crate::{
     lgp_program::Program, pcgrng::PCGRng,
 };
 
-/// Nombre total de générations (epochs) exécutées par la boucle d'évolution.
-pub const EPOCHS: i32 = 1000;
-/// Lance l'entraînement évolutionnaire d'une population de programmes LGP sur CartPole
-/// et affiche les statistiques de chaque epoch.
+/// Default total number of generations (epochs) executed by the evolution loop.
+pub const EPOCHS: i32 = 800;
+
+/// Runs the evolutionary training of an LGP program population on [`CartPole`]
+/// and prints per-epoch performance statistics.
+///
+/// At each epoch:
+/// 1. All programs in the population (100 individuals) are decoded and evaluated
+///    on a [`CartPole`] episode initialized with the same epoch seed.
+/// 2. The population is sorted by descending total reward.
+/// 3. The top 10 programs are preserved (elitism) and randomly cloned and mutated
+///    to replace the remaining 90 programs.
+///
+/// # Arguments
+///
+/// * `rng` - RNG used to generate the shared environment reset seed for each epoch.
+/// * `rng_programs` - RNG used to initialize and mutate [`Program`] instances.
+/// * `rng_steps` - RNG passed to [`CartPole::step`] during episode execution.
+/// * `rnd_rng` - RNG used to select parent indices among the top 10 programs.
+/// * `epochs_nb` - Number of generations (epochs) to run.
+///
+/// # Returns
+///
+/// A clone of the highest-performing [`Program`] from the final epoch.
 pub fn train(
     rng: &mut PCGRng,
     rng_programs: &mut PCGRng,
@@ -107,9 +141,10 @@ pub fn train(
 mod tests {
     use super::*;
 
+    /// Verifies that [`train`] is fully deterministic when given identical RNG seeds.
     #[test]
     fn execute_determinism_test() {
-        //Program 1
+        // Program 1
         let mut rng = PCGRng::seed(157637265);
         let mut rng_programs = PCGRng::seed(21653536);
         let mut rng_steps = PCGRng::seed(273766);
@@ -123,7 +158,7 @@ mod tests {
             10,
         );
 
-        //Program 2
+        // Program 2
         let mut rng = PCGRng::seed(157637265);
         let mut rng_programs = PCGRng::seed(21653536);
         let mut rng_steps = PCGRng::seed(273766);
@@ -137,6 +172,7 @@ mod tests {
             10,
         );
 
+        // Both runs must produce the exact same best program.
         assert_eq!(program1.get_64b(), program2.get_64b());
     }
 }

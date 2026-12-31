@@ -20,8 +20,10 @@ pub const OPERAND_SIZE: u64 = 3;
 pub const INSTRUCTION_SIZE: u64 = OPCODE_SIZE + RESULT_SIZE + 2 * OPERAND_SIZE;
 
 /// Total number of supported operations (+, -, *, /).
+/// When changing this number you need to add or delet operations, chage execute and display functions (in this file only) to take into account the cheages
 pub const OPERATIONS_NUMBER: u64 = 4;
 /// Total number of registers (R[0], R[1] for work and R[2..6] for inputs).
+/// Changing this needs you to reconsider the declaration of registers in the train function in env/src/train.rs.
 pub const REGISTERS_NUMBER: u64 = 6;
 /// Number of read-only input registers (I0..I3, stored in R[2..6]).
 pub const INPUT_REGISTERS_NUMBER: u64 = 4;

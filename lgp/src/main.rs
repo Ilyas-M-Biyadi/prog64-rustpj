@@ -1,10 +1,7 @@
-//! Point d'entrée de l'évolution par programmation génétique linéaire (LGP) sur CartPole.
+//! Binary entry point for Linear Genetic Programming (LGP) training on CartPole.
 //!
-//! À chaque epoch (parmi [`EPOCHS`]) :
-//! 1. tous les programmes de la population sont évalués sur le même épisode [`CartPole`] ;
-//! 2. la population est triée par récompense décroissante ;
-//! 3. les 10 meilleurs programmes sont conservés et servent de parents
-//!    clonés puis mutés pour régénérer le reste de la population.
+//! Initializes deterministic [`PCGRng`] instances, runs evolutionary training
+//! via [`train`] for [`EPOCHS`] generations, and displays the best evolved program.
 
 //use rand::Rng;
 //use std::cmp::Reverse;
@@ -17,10 +14,8 @@ use env::{
     train::train,
 };
 
-/// Nombre total de générations (epochs) exécutées par la boucle d'évolution.
-//pub const EPOCHS: i32 = 50;
-/// Lance l'entraînement évolutionnaire d'une population de programmes LGP sur CartPole
-/// et affiche les statistiques de chaque epoch.
+/// Seeds the RNGs, launches the LGP training loop on CartPole,
+/// and prints the best resulting program.
 fn main() {
     let mut rng = PCGRng::seed(157637265);
     let mut rng_programs = PCGRng::seed(21653536);

@@ -1,4 +1,4 @@
-//! 64-bit encoded LGP program.
+//! 64-bit encoded LGP program definition, encoding, decoding and execution.
 //!
 //! A [`Program`] stores its 64-bit value ([`NB_INSTRUCTIONS`] instructions of
 //! [`INSTRUCTION_SIZE`] bits), the decoded [`Instruction`] vector, and its total reward.
